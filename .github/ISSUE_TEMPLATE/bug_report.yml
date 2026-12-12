@@ -1,0 +1,43 @@
+name: 不具合の報告
+description: 動かないとき、おかしな動きをするとき（English is welcome too）
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        知らせてくださって、ありがとうございます。個人で作っているため、お返事や対応ができないこともあります。
+        **ここに書いたことは、だれでも読めます。** 名前・メールアドレスなどの個人の情報は、書かないでください。
+  - type: textarea
+    id: what
+    attributes:
+      label: 何が起きましたか
+      description: したこと、起きたこと、こうなるはずだと思ったこと。
+    validations:
+      required: true
+  - type: dropdown
+    id: link
+    attributes:
+      label: トラックパッドのつなぎ方
+      options:
+        - USB ケーブル
+        - Bluetooth
+  - type: input
+    id: pc
+    attributes:
+      label: Windows の版とトラックパッドの種類
+      placeholder: "例: Windows 11 26H2、USB-C モデル"
+  - type: textarea
+    id: report
+    attributes:
+      label: 診断レポート
+      description: |
+        トレイのアイコンを右クリック →「困ったとき」→「診断とログを見る」→［レポートをコピー］を押して、ここに貼り付けてください。
+        Windows の利用者名は自動で伏せますが、機器の番号とログが入ります。貼る前に、中身を見てください。
+      render: text
+  - type: checkboxes
+    id: check
+    attributes:
+      label: 確認
+      options:
+        - label: 貼り付けた内容に、個人の情報が入っていないことを確かめました
+          required: true

@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- UI 層: 通知領域のアイコンとメニュー、アプリの窓。各層の組み立て（AppHost）もここで行う。 -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- WFO1000 は画面デザイナー向けの警告。画面はすべてコードで書いているので対象外。 -->
+    <NoWarn>$(NoWarn);WFO1000</NoWarn>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- 絵は Forms/Ui/IconArt.cs と同じもの。そちらを変えたら、app.ico も作り直す。 -->
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <RootNamespace>MagicTrackpadWin.App</RootNamespace>
+    <AssemblyName>MagicTrackpadWin</AssemblyName>
+    <AssemblyTitle>MagicTrackpadWin - Magic Trackpad for Windows</AssemblyTitle>
+    <!-- 配布用の単一 exe（scripts/build.ps1 から publish する）。 -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MagicTrackpadWin.Core\MagicTrackpadWin.Core.csproj" />
+    <ProjectReference Include="..\MagicTrackpadWin.Platform\MagicTrackpadWin.Platform.csproj" />
+  </ItemGroup>
+</Project>

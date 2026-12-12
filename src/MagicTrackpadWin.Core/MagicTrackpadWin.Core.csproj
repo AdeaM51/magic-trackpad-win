@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Windows に依存しない純粋なロジック層（ジェスチャ認識・設定・接続状態機械など）。単体テストの対象。 -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>MagicTrackpadWin.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MagicTrackpadWin.Core.Tests" />
+  </ItemGroup>
+</Project>

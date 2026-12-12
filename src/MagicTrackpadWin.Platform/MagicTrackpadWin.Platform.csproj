@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Windows 依存の層: HID 入力取得、SendInput による入力送出、拡大鏡/タッチ合成、デバイス・電源通知。 -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>MagicTrackpadWin.Platform</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MagicTrackpadWin.Platform.Tests" />
+    <ProjectReference Include="..\MagicTrackpadWin.Core\MagicTrackpadWin.Core.csproj" />
+  </ItemGroup>
+</Project>

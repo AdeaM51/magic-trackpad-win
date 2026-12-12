@@ -1,0 +1,17 @@
+<Project>
+  <!-- 全プロジェクト共通のビルド設定。警告はエラー扱いにして品質を保つ。 -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <!-- exe の中に、ビルドした人のフォルダ（C:\Users\名前\…）を残さない。 -->
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+    <Version>1.0.0</Version>
+    <Company>MagicTrackpadWin</Company>
+    <Product>MagicTrackpadWin</Product>
+    <Copyright>Copyright (c) 2026 AdeaM51. MIT License.</Copyright>
+    <SatelliteResourceLanguages>ja</SatelliteResourceLanguages>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,29 @@
+MagicTrackpadWin
+================
+
+USB-C の Apple Magic Trackpad を、Windows 11 でもっと使いやすくする無料のアプリです。
+
+■ 先に入れるもの
+このアプリだけでは動きません。先に、無料のドライバー「MagicTrackpad2ForWindows」の v2.3 を入れて、
+Windows のタッチパッドの設定を3つ変えます。手順は、次のページの「使い始める」を見てください。
+
+  https://github.com/AdeaM51/magic-trackpad-win
+
+■ 起動のしかた
+1. このフォルダを、あとで消さない場所に移します。
+2. MagicTrackpadWin.exe をダブルクリックします。
+3. 「Windows によって PC が保護されました」と出たら、「詳細情報」→「実行」と進みます。
+   発行元を証明する有料の署名を付けていないために出る表示です。
+4. 画面の右下、時計のそばにアイコンが出ます。左クリックで設定、右クリックでメニューが開きます。
+
+■ 困ったとき・やめるとき
+上のページの「困ったとき」「やめるとき」を見てください。
+
+■ ライセンス
+MIT ライセンスです。動作の保証はありません。条文は licenses フォルダにあります。
+中に含んでいる .NET の部品は、licenses フォルダの dotnet- で始まるファイルの条件に従います。
+このアプリは個人が作ったもので、Apple、Microsoft、ドライバーの作者とは関係がありません。
+
+
+English: MagicTrackpadWin adds three-finger drag and other gestures to the USB-C Magic Trackpad on Windows 11.
+It needs the separate driver "MagicTrackpad2ForWindows" v2.3. See the page above for the setup steps.

@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MagicTrackpadWin.App/MagicTrackpadWin.App.csproj" />
+    <Project Path="src/MagicTrackpadWin.Core/MagicTrackpadWin.Core.csproj" />
+    <Project Path="src/MagicTrackpadWin.Platform/MagicTrackpadWin.Platform.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MagicTrackpadWin.Core.Tests/MagicTrackpadWin.Core.Tests.csproj" />
+    <Project Path="tests/MagicTrackpadWin.Platform.Tests/MagicTrackpadWin.Platform.Tests.csproj" />
+  </Folder>
+</Solution>
