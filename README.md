@@ -16,7 +16,7 @@ USB-C の Apple Magic Trackpad を、Windows 11 でもっと使いやすくす�
 
 | 操作 | 最初の動作 | 変えられること |
 |---|---|---|
-| **3本指でなぞる** | ドラッグ。左ボタンを押したまま動かすのと同じで、窓の移動・文字の選択・ファイルの移動に使える | 速さ、加速、指を離したときの動き。「スワイプ」や「使わない」にもできる |
+| **3本指でなぞる** | ドラッグ。左ボタンを押したまま動かすのと同じで、ウィンドウの移動・文字の選択・ファイルの移動に使える | 速さ、加速、指を離したときの動き。「スワイプ」や「使わない」にもできる |
 | **3本指でつまむ・広げる** | 画面の縮小・拡大（Windows 拡大鏡） | ズームの方式（6種類）と感度 |
 | **3本指でタップ** | 中クリック | クリックの種類、好きなキー |
 | **4本指でタップ** | ウィジェットを開く（Win+W） | クリックの種類、好きなキー |
@@ -87,7 +87,7 @@ CBCC67302E03B83733A3C4E42B1667E6AE3BFE333B33879CDE2F4115A6608121
 
 | 場所 | 項目 | 残しておくと |
 |---|---|---|
-| 3 本指ジェスチャ | スワイプ | 3本指ドラッグと一緒に、Windows のスワイプ（窓の切り替えなど）も動いてしまう |
+| 3 本指ジェスチャ | スワイプ | 3本指ドラッグと一緒に、Windows のスワイプ（アプリの切り替えなど）も動いてしまう |
 | 3 本指ジェスチャ | タップ | Windows の動作になり、このアプリの割り当て（中クリック）が使われない |
 | 4 本指ジェスチャ | タップ | Windows の動作になり、このアプリの割り当て（ウィジェット）が使われない |
 
@@ -105,8 +105,8 @@ Windows の「スマート アプリ コントロール」がオンの PC では
 
 ### 6. 動いているかを確かめる
 
-アイコンを左クリックすると、設定の窓が開きます。トラックパッドに触れてみて、**左上の板に指が映れば成功**です。
-窓のいちばん上（タイトルバー）にポインタを置き、3本指でなぞると、窓が動きます。
+アイコンを左クリックすると、設定の画面が開きます。トラックパッドに触れてみて、**左上の板に指が映れば成功**です。
+ウィンドウのいちばん上（タイトルバー）にポインタを置き、3本指でなぞると、ウィンドウが動きます。
 
 ### 7. PC の起動時に自動で始まるようにする
 
@@ -119,20 +119,20 @@ Windows の「スマート アプリ コントロール」がオンの PC では
 
 <img src="docs/images/menu.png" width="288" align="right" alt="アイコンを右クリックしたときのメニュー。一時停止、3本指ドラッグ、自動起動のスイッチなどがある">
 
-左クリックで設定の窓、右クリックでメニューが開きます。状態は、アイコンの形で分かります。
+左クリックで設定の画面、右クリックでメニューが開きます。状態は、アイコンの形で分かります。
 
 | アイコン | 状態 |
 |---|---|
-| 指3本 | 接続中 |
-| 縦線2本 | 一時停止中 |
-| 斜線 | 未接続 |
-| 橙の「!」 | つながっているのに、指の動きが届いていない |
+| <img src="docs/images/tray-connected.png" width="36" alt="指3本"> | 接続中 |
+| <img src="docs/images/tray-paused.png" width="36" alt="縦線2本"> | 一時停止中 |
+| <img src="docs/images/tray-disconnected.png" width="36" alt="斜線"> | 未接続 |
+| <img src="docs/images/tray-attention.png" width="36" alt="橙の「!」"> | つながっているのに、指の動きが届いていない |
 
 メニューの「困ったとき」の中に、つなぎ直しと診断があります。
 
 <br clear="right">
 
-### 設定の窓
+### 設定の画面
 
 | 左の項目 | 中身 |
 |---|---|
@@ -178,7 +178,7 @@ PTP ドライバーを入れると、Windows 自身もトラックパッドの�
 | 3本指・4本指の操作が、何も起きない | 時計のそばにアイコンがあるか（アプリが動いているか）。「一時停止」になっていないか |
 | アイコンに斜線が付いている（未接続） | トラックパッドの電源と接続。手順3の5で、ドライバーが入っているか |
 | アイコンに橙の「!」が付いている | アイコンを右クリック →「困ったとき」→「トラックパッドにつなぎ直す」 |
-| 3本指でなぞると、窓の切り替えなども一緒に動く | 手順4の、3本指のスワイプが「なし」になっているか |
+| 3本指でなぞると、アプリの切り替えなども一緒に動く | 手順4の、3本指のスワイプが「なし」になっているか |
 | 一部のアプリの上でだけ効かない | そのアプリが管理者として動いていないか（下の「知っておいてほしいこと」） |
 | 3本指スワイプが効かない | 3本指ドラッグを使っている間は、スワイプは使えない |
 
@@ -196,7 +196,7 @@ PTP ドライバーを入れると、Windows 自身もトラックパッドの�
 
 - **PTP ドライバーがないと動きません。** Windows 標準のドライバーのままでは、指の位置のデータがアプリまで届かないためです（Bluetooth 接続で確かめました）。
 - **3本指ドラッグと3本指スワイプは、どちらか一方だけ**使えます。
-- 管理者として動いているアプリの窓には、操作を送れません（Windows の決まりです）。必要なら、このアプリも右クリック →「管理者として実行」で起動します。
+- 管理者として動いているアプリのウィンドウには、操作を送れません（Windows の決まりです）。必要なら、このアプリも右クリック →「管理者として実行」で起動します。
 - 画面の表示は日本語だけです。
 - 「すべての項目」にある「クリックの感触」は、まだ効果がありません。クリックの強さは、PTP ドライバーに付いているコントロール パネルで変えられるようです（公式の説明による。作者は試していません）。
 - 「タッチのピンチを合成」は、タッチに対応していないアプリでは効きません。
@@ -240,9 +240,9 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1
 | オプション | 内容 |
 |---|---|
 | `--minimized` | 起動の知らせを出さない（自動起動のときに使う） |
-| `--open settings`、`--open settings:名前`、`--open diagnostics` | 窓を開いた状態で始める。名前は、左の項目か「すべての項目」の分類 |
+| `--open settings`、`--open settings:名前`、`--open diagnostics` | 画面を開いた状態で始める。名前は、左の項目か「すべての項目」の分類 |
 | `--exit-after N` | N 秒後に終了する（自動の確認用） |
-| `--diagnose [--out ファイル]` | 窓を出さずに、診断レポートだけを作る |
+| `--diagnose [--out ファイル]` | 画面を出さずに、診断レポートだけを作る |
 
 </details>
 
@@ -256,7 +256,8 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1
 
 - このアプリは [MIT ライセンス](LICENSE)です。だれでも無料で使え、直して配ることもできます。
 - 一緒に配っている .NET の部品や、参考にしたものは、[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) にまとめています。
-- Apple、Magic Trackpad は Apple Inc. の商標です。Windows は Microsoft グループの商標です。このアプリは個人が作ったもので、**Apple、Microsoft、PTP ドライバーの作者とは関係がありません。**
+- Apple と Magic Trackpad は、米国その他の国や地域で登録された Apple Inc. の商標です。Windows は、Microsoft グループの企業の商標です。
+- このアプリは個人が作ったもので、**Apple、Microsoft、PTP ドライバーの作者とは関係がありません。** 承認や後援も受けていません。
 
 ## English
 
@@ -265,4 +266,4 @@ MagicTrackpadWin is a free Windows 11 tray app that adds gestures to the Apple M
 - **Requirements**: Windows 11 (x64), a USB-C Magic Trackpad, and the separate open-source driver [MagicTrackpad2ForWindows v2.3](https://github.com/vitoplantamura/MagicTrackpad2ForWindows/releases/tag/v2.3). The app does not work without that driver.
 - **Setup**: install the driver and reboot → in Settings > Bluetooth & devices > Touchpad, set *three-finger swipes*, *three-finger tap* and *four-finger tap* to "Nothing" → unzip the [latest release](https://github.com/AdeaM51/magic-trackpad-win/releases/latest) and run `MagicTrackpadWin.exe`.
 - **Good to know**: the user interface is in Japanese only. The app is unsigned, so SmartScreen may warn you. It has been tested on the author's PC only. It sends nothing over the network.
-- MIT License. Not affiliated with Apple, Microsoft, or the driver's author.
+- MIT License. Not affiliated with, or endorsed by, Apple, Microsoft, or the driver's author. Apple and Magic Trackpad are trademarks of Apple Inc., registered in the U.S. and other countries and regions.
