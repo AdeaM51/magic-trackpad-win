@@ -8,7 +8,7 @@
     <Deterministic>true</Deterministic>
     <!-- exe の中に、ビルドした人のフォルダ（C:\Users\名前\…）を残さない。 -->
     <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Company>MagicTrackpadWin</Company>
     <Product>MagicTrackpadWin</Product>
     <Copyright>Copyright (c) 2026 AdeaM51. MIT License.</Copyright>

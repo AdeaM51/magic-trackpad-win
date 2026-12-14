@@ -27,6 +27,8 @@ public static class GestureCoordination
 
         // タップは指の本数ごとの割り当てで決める（全体のオン/オフは使わない）。
         s.TapClick.TapToClick = true;
+        s.EdgeScroll.Right.Enabled &= H(GestureKind.RightEdgeScroll);
+        s.EdgeScroll.Bottom.Enabled &= H(GestureKind.BottomEdgeScroll);
         var none = new ActionBinding(ActionType.None);
         if (!H(GestureKind.OneFingerTap))
         {
@@ -53,7 +55,14 @@ public static class GestureCoordination
             s.TapClick.TwoFingerDoubleTap = none;
         }
 
-        s.TapClick.TapToDrag &= H(GestureKind.TapToDrag);
+        bool tapDrag = H(GestureKind.TapToDrag);
+        s.TapClick.TapToDrag &= tapDrag;
+        if (tapDrag && !s.TapClick.TapToDrag)
+        {
+            // Windows も本アプリも使わないなら、タップの直後の動きがドラッグと重なることはない。端スクロールを、タップの直後でも始められるようにする。
+            s.TapClick.TapDragWindowMs = 0;
+        }
+
         s.Scroll.Enabled &= H(GestureKind.TwoFingerScroll);
 
         // ピンチの「動作なし」は方式（Disabled）で表す。全体の Enabled は担当だけで決める。

@@ -23,6 +23,8 @@ public enum GestureKind
     [Description("4本指タップ")] FourFingerTap,
     [Description("2本指ダブルタップ")] TwoFingerDoubleTap,
     [Description("タップしてドラッグ")] TapToDrag,
+    [Description("右端で縦スクロール")] RightEdgeScroll,
+    [Description("下端で横スクロール")] BottomEdgeScroll,
     [Description("2本指スクロール")] TwoFingerScroll,
     [Description("2本指ピンチ")] TwoFingerPinch,
     [Description("3本指ピンチ")] ThreeFingerPinch,
@@ -57,6 +59,8 @@ public static class GestureCatalog
         new(GestureKind.PhysicalClick, 1, "（オフにできません）", true),
         new(GestureKind.OneFingerTap, 1, "タップ > 1 本の指でタップしてシングル クリックする", false),
         new(GestureKind.TapToDrag, 1, "タップ > 2 回タップしてドラッグすると複数選択", false),
+        new(GestureKind.RightEdgeScroll, 1, "スクロールとズーム > シングルフィンガー スクロール", false),
+        new(GestureKind.BottomEdgeScroll, 1, null, false),
         new(GestureKind.TwoFingerTap, 2, "タップ > 2 本の指でタップして右クリックする", false),
         new(GestureKind.TwoFingerScroll, 2, "スクロールとズーム > 2 本の指をドラッグしてスクロールする", false),
         new(GestureKind.TwoFingerPinch, 2, "スクロールとズーム > ピンチ操作によるズーム", false),
@@ -77,6 +81,7 @@ public static class GestureCatalog
     /// PTP でない（旧方式）ときは Windows がタッチを処理しないため、すべて本アプリ。
     /// PTP 接続中: 固定のもの（ポインタ・押し込み）は Windows。Windows に同じ機能がないものは本アプリ。
     /// それ以外は Windows 側がオンなら Windows、オフなら本アプリ。Windows の設定を読めないときは二重に動かないよう Windows とみなす。
+    /// 右端の縦スクロールだけは逆で、Windows が「右側」で受け持つと分かったときだけ Windows、ほかは本アプリ（この設定がない Windows が多いため）。
     /// </summary>
     public static GestureOwner Owner(GestureKind kind, bool precisionTouchpad, WindowsTouchpadState windows)
     {
@@ -114,6 +119,8 @@ public static class GestureCatalog
             GestureKind.FourFingerTap => tc.FourFingerTap.Type != ActionType.None,
             GestureKind.TwoFingerDoubleTap => tc.TwoFingerDoubleTap.Type != ActionType.None,
             GestureKind.TapToDrag => tc.TapToDrag,
+            GestureKind.RightEdgeScroll => s.EdgeScroll.Right.Enabled,
+            GestureKind.BottomEdgeScroll => s.EdgeScroll.Bottom.Enabled,
             GestureKind.TwoFingerScroll => s.Scroll.Enabled,
             GestureKind.TwoFingerPinch => s.Pinch.TwoFinger.Mode != ZoomMode.Disabled,
             GestureKind.ThreeFingerPinch => s.Pinch.ThreeFinger.Mode != ZoomMode.Disabled,
@@ -164,7 +171,7 @@ public static class GestureCatalog
         }
 
         return (windows.Available ? "いまは Windows が受け持っています。" : "Windows の設定を読めないため、Windows が受け持っているとみなしています。") +
-            $"Windows の設定の「{info.WindowsSetting}」をオフにすると、ここで変えられます。";
+            $"Windows の設定の「{info.WindowsSetting}」を{(kind == GestureKind.RightEdgeScroll ? "「右側」以外" : "オフ")}にすると、ここで変えられます。";
     }
 
     /// <summary>「一覧」の、名前の下に出す要約。3本指のドラッグは、スワイプと合わせた「3本指で動かす」を表す。</summary>
@@ -190,6 +197,8 @@ public static class GestureCatalog
             GestureKind.FourFingerTap => ActionText.Describe(s.TapClick.FourFingerTap),
             GestureKind.TwoFingerDoubleTap => ActionText.Describe(s.TapClick.TwoFingerDoubleTap),
             GestureKind.TapToDrag => "左ボタンでドラッグ",
+            GestureKind.RightEdgeScroll => Edge("縦スクロール", s.EdgeScroll.Right),
+            GestureKind.BottomEdgeScroll => Edge("横スクロール", s.EdgeScroll.Bottom),
             GestureKind.TwoFingerScroll => $"スクロール（速さ {s.Scroll.Speed:0.0}）",
             GestureKind.TwoFingerPinch => JapaneseEnumConverter.GetShortLabel(s.Pinch.TwoFinger.Mode) + PerAppSuffix(s),
             GestureKind.ThreeFingerPinch => JapaneseEnumConverter.GetShortLabel(s.Pinch.ThreeFinger.Mode),
@@ -201,6 +210,8 @@ public static class GestureCatalog
         };
 
         static string Button(MouseButtonKind button) => JapaneseEnumConverter.GetLabel(button);
+
+        static string Edge(string follow, EdgeStripSettings e) => $"{(e.Motion == EdgeScrollMotion.Auto ? "オートスクロール" : follow)}（速さ {e.Speed:0.0}）";
 
         static string Directions(SwipeSettings w, int n) =>
             $"上: {ActionText.Name(w.Get(n, SwipeDirection.Up))} / 下: {ActionText.Name(w.Get(n, SwipeDirection.Down))} / 左: {ActionText.Name(w.Get(n, SwipeDirection.Left))} / 右: {ActionText.Name(w.Get(n, SwipeDirection.Right))}";
@@ -223,6 +234,10 @@ public static class GestureCatalog
 /// </summary>
 public sealed class WindowsTouchpadState
 {
+    /// <summary>「シングルフィンガー スクロール」の値の名前（0 = 無効、1 = 左側、2 = 右側）。新しい Windows にだけある。</summary>
+    public const string SingleFingerPanMode = "SingleFingerPanMode";
+    private const int SingleFingerPanRight = 2;
+
     private readonly IReadOnlyDictionary<string, int> _values;
 
     /// <param name="values">値の名前 → 値。全体のオン/オフは "Status\Enabled"。読めなかった場合は null。</param>
@@ -237,6 +252,12 @@ public sealed class WindowsTouchpadState
     /// <summary>そのジェスチャが Windows 側でオンか（null = 読めない・Windows に同じ機能がない）。</summary>
     public bool? IsOn(GestureKind kind)
     {
+        if (kind == GestureKind.RightEdgeScroll)
+        {
+            // ほかの項目と逆で、読めないときや値がないときは、Windows にこの機能がない（オフ）とみなす。
+            return _values.TryGetValue(SingleFingerPanMode, out int side) && side == SingleFingerPanRight && TouchpadEnabled;
+        }
+
         if (!Available)
         {
             return null;

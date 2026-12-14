@@ -113,6 +113,8 @@ internal sealed class GestureRows(IShell shell, PageKit kit, PageMemory memory)
             GestureKind.FourFingerTap => [Tap(s => s.TapClick.FourFingerTap)],
             GestureKind.TwoFingerDoubleTap => [Tap(s => s.TapClick.TwoFingerDoubleTap)],
             GestureKind.TapToDrag => [kit.Pick(Label("動作"), ["左ボタンでドラッグ", "動作なし"], s => s.TapClick.TapToDrag ? 0 : 1, (s, i) => s.TapClick.TapToDrag = i == 0)],
+            GestureKind.RightEdgeScroll => EdgeRows(Label("使う"), s => s.EdgeScroll.Right, "右の端を、1本指で上下になぞります。"),
+            GestureKind.BottomEdgeScroll => EdgeRows(Label("使う"), s => s.EdgeScroll.Bottom, "下の端を、1本指で左右になぞります。"),
             GestureKind.TwoFingerScroll => ScrollRows(Label("使う")),
             GestureKind.TwoFingerPinch =>
             [
@@ -153,6 +155,28 @@ internal sealed class GestureRows(IShell shell, PageKit kit, PageMemory memory)
         ChoiceLook.QuietSmall,
         b => ActionText.OnFlick(direction, b),
         before);
+
+    private IReadOnlyList<RowBlock> EdgeRows(string label, Func<AppSettings, EdgeStripSettings> of, string how)
+    {
+        IReadOnlyList<RowBlock> details =
+        [
+            kit.Choice(
+                "動き方",
+                Enum.GetValues<EdgeScrollMotion>(),
+                s => of(s).Motion,
+                (s, v) => of(s).Motion = v,
+                () => of(Settings).Motion == EdgeScrollMotion.Auto
+                    ? new Note("マウスのホイールを押し込んだときと同じです。触れた場所から離すほど速く進み、戻すと止まります。")
+                    : null),
+            kit.Slide("スクロールの速さ", of, nameof(EdgeStripSettings.Speed)),
+        ];
+        foreach (var row in details)
+        {
+            row.When = () => of(Settings).Enabled;
+        }
+
+        return [kit.Switch(label, s => of(s).Enabled, (s, on) => of(s).Enabled = on, () => new Note(how + "なぞっている間、ポインタは動きません。")), .. details];
+    }
 
     private IReadOnlyList<RowBlock> ScrollRows(string label)
     {

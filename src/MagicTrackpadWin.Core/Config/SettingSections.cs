@@ -36,7 +36,8 @@ public sealed record SettingSection(string Title, Func<AppSettings, object> Owne
             : new SettingGroup(title, note, Owner, fields);
 
     /// <summary>ピンチの「使う」は、「アプリ別」の登録だけで使う。全体の設定では、ズームの方式の「動作なし」で止める。</summary>
-    private static bool IsUsed(SettingField f) => f.Name != nameof(PinchGestureSettings.Enabled);
+    private static bool IsUsed(SettingField f) =>
+        f.Property.DeclaringType != typeof(PinchGestureSettings) || f.Name != nameof(PinchGestureSettings.Enabled);
 }
 
 /// <summary>窓の項目と「すべての項目」の分類の一覧。起動オプション「--open settings:名前」の名前もここで決める。</summary>
@@ -47,6 +48,10 @@ public static class SettingSections
         new("全般", s => s.General, null),
         new("ポインタ", s => s.Pointer, "PTP ドライバーでつないでいる間は、ポインタは Windows が動かします（ここの値は使われません）。"),
         new("スクロール", s => s.Scroll, null),
+        new(
+            "端スクロール",
+            s => s.EdgeScroll,
+            "トラックパッドの右端・下端を1本指でなぞるスクロールです。なぞっている間、ポインタは動きません。「誤タッチ防止」で無視する端と重なるときは、端スクロールを優先します。"),
         new("タップ / クリック", s => s.TapClick, null),
         new(
             "ピンチ / ズーム",
@@ -58,7 +63,10 @@ public static class SettingSections
             "クリックの感触",
             s => s.ClickFeel,
             "まだ使えません。トラックパッドへの送り方が公開資料で分かっていないため、「詳細」に送信する内容（16進）を入れるまで、ここの設定は効きません。"),
-        new("誤タッチ防止", s => s.PalmRejection, "手のひらとみなす大きさは、実際に触れて、下の「いま触れている指の大きさ」を見ながら決めてください。"),
+        new(
+            "誤タッチ防止",
+            s => s.PalmRejection,
+            "手のひらとみなす大きさは、実際に触れて、下の「いま触れている指の大きさ」を見ながら決めてください。端スクロールを使う端では、無視する範囲の中でも、1本指で端をなぞる動きだけはスクロールになります。"),
         new("接続", s => s.Connection, null),
     ];
 

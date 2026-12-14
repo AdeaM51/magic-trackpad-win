@@ -136,7 +136,7 @@ public class GestureRoleTests
         s.AppProfiles.Add(new AppProfile { ProcessNames = "lightroom.exe", OverrideTwoFingerPinch = true });
         Assert.Contains("アプリ別 1 件", GestureCatalog.Summary(GestureKind.TwoFingerPinch, s));
         Assert.All(GestureCatalog.Items, i => Assert.False(string.IsNullOrEmpty(GestureCatalog.Summary(i.Kind, s))));
-        Assert.Equal(15, GestureCatalog.Items.Count);
+        Assert.Equal(17, GestureCatalog.Items.Count);
     }
 
     [Fact]

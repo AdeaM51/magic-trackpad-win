@@ -291,7 +291,7 @@ public class SettingSectionsTests
             .Select(p => p.GetValue(s));
         Assert.Equal(owners, SettingSections.All.Select(x => x.Owner(s)));
         Assert.Equal(
-            ["全般", "ポインタ", "スクロール", "タップ / クリック", "ピンチ / ズーム", "スワイプ", "3本指ドラッグ", "クリックの感触", "誤タッチ防止", "接続"],
+            ["全般", "ポインタ", "スクロール", "端スクロール", "タップ / クリック", "ピンチ / ズーム", "スワイプ", "3本指ドラッグ", "クリックの感触", "誤タッチ防止", "接続"],
             SettingSections.All.Select(x => x.Title));
     }
 
@@ -301,7 +301,7 @@ public class SettingSectionsTests
     {
         var s = new AppSettings();
         static IEnumerable<(object Owner, string Name)> Leaves(object owner) => SettingField.Of(owner.GetType()).SelectMany(f =>
-            f.Property.GetValue(owner) is PinchGestureSettings pinch ? Leaves(pinch) : [(owner, f.Name)]);
+            f.HasFields ? Leaves(f.Property.GetValue(owner)!) : [(owner, f.Name)]);
         var expected = SettingSections.All.SelectMany(x => Leaves(x.Owner(s)))
             .Where(f => f is not { Owner: PinchGestureSettings, Name: nameof(PinchGestureSettings.Enabled) }); // 全体の設定では使わない値
         var shown = SettingSections.All.SelectMany(x => x.Groups()).SelectMany(g => g.Fields.Select(f => (g.Owner(s), f.Name)));
@@ -316,6 +316,7 @@ public class SettingSectionsTests
         Assert.Equal(["2本指ピンチ", "3本指ピンチ", "ピンチ / ズーム（共通）"], Titles("ピンチ / ズーム"));
         Assert.Equal(["スワイプ", "2本指で払う", "3本指スワイプ", "4本指スワイプ"], Titles("スワイプ"));
         Assert.Equal(["タップ", "物理クリック"], Titles("タップ / クリック"));
+        Assert.Equal(["右端で縦スクロール", "下端で横スクロール", "端スクロール（共通）"], Titles("端スクロール"));
 
         // 分類の説明は、いちばん上のまとまりだけに添える。
         var swipe = Section("スワイプ");

@@ -6,7 +6,7 @@ MagicTrackpadWin 自身のコードは [MIT ライセンス](LICENSE)です。�
 
 ### Microsoft .NET 10
 
-`MagicTrackpadWin.exe` は、.NET を別に入れなくても動くように、.NET の実行部品を中に含んでいます（v1.0.0 では 10.0.15）。
+`MagicTrackpadWin.exe` は、.NET を別に入れなくても動くように、.NET の実行部品を中に含んでいます（v1.1.0 では 10.0.15）。
 
 - 部品の大半は MIT ライセンスです（Copyright (c) .NET Foundation and Contributors）。
 - 1つの exe にまとめるための実行部品（coreclr を含む本体）は、Microsoft の「.NET Library License」です。

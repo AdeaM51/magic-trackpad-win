@@ -42,6 +42,7 @@ public sealed class AppHost : IDisposable
     private readonly ScreenMagnificationBackend _screenZoom;
     private readonly TouchPinchBackend _touchPinch;
     private readonly TouchScrollBackend _touchScroll;
+    private readonly PointerHold _pointerHold;
     private readonly SystemMessageWindow _messageWindow;
     private readonly SettingsHistory _history = new();
     private readonly GestureNarrator _narrator = new();
@@ -80,12 +81,13 @@ public sealed class AppHost : IDisposable
         _screenZoom = new ScreenMagnificationBackend(Log);
         _touchPinch = new TouchPinchBackend(Log);
         _touchScroll = new TouchScrollBackend(Log);
+        _pointerHold = new PointerHold(Log);
         var zooms = new ZoomBackendProvider(StandardZoomBackends.Create(Injector).Append(_screenZoom).Append(_touchPinch));
         // Windows のタッチパッド設定は読むだけ。オンの操作は Windows、オフの操作は本アプリが処理する。
         _windows = WindowsTouchpadSettings.Read();
         // 接続前は受け取り方が未定なので、PTP 以外として実効設定を作る（接続済みになったら作り直す）。
         var initial = GestureCoordination.Apply(_settings, precisionTouchpad: false, _windows);
-        Router = new ActionRouter(Injector, zooms, new ForegroundProcessProvider(), Ownership, initial, () => MonotonicClock.NowMs, Log, _touchScroll, new CursorProcessProvider());
+        Router = new ActionRouter(Injector, zooms, new ForegroundProcessProvider(), Ownership, initial, () => MonotonicClock.NowMs, Log, _touchScroll, new CursorProcessProvider(), _pointerHold);
         Router.GestureObserved += RecordGesture;
         Engine = new GestureEngine(Router, initial);
         EngineHost = new EngineHost(Engine, Router, Log);
@@ -108,6 +110,7 @@ public sealed class AppHost : IDisposable
 
         _messageWindow = new SystemMessageWindow(Log);
         _messageWindow.DeviceInterfaceChanged += Supervisor.NotifyDeviceInterfaceChange;
+        _messageWindow.OtherMouseMoved += _pointerHold.Yield;
         _messageWindow.TrackpadMouseActivity += () =>
         {
             Ownership.ReportNativeMouseActivity();
@@ -416,6 +419,7 @@ public sealed class AppHost : IDisposable
             TimeSpan.FromSeconds(2));
         EngineHost.Dispose();
         _messageWindow.Dispose();
+        _pointerHold.Dispose();
         Log.Info(Category, "終了しました。");
         _fileLog.Dispose();
     }

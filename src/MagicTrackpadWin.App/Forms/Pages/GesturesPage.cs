@@ -14,7 +14,7 @@ internal sealed class GesturesPage : Page
     /// <summary>指の本数ごとの操作（表示順）。「3本指で動かす」はドラッグとスワイプを1つにしたもので、ドラッグで表す。</summary>
     private static readonly GestureKind[][] Kinds =
     [
-        [GestureKind.PointerMove, GestureKind.PhysicalClick, GestureKind.OneFingerTap, GestureKind.TapToDrag],
+        [GestureKind.PointerMove, GestureKind.PhysicalClick, GestureKind.OneFingerTap, GestureKind.TapToDrag, GestureKind.RightEdgeScroll, GestureKind.BottomEdgeScroll],
         [GestureKind.TwoFingerTap, GestureKind.TwoFingerScroll, GestureKind.TwoFingerPinch, GestureKind.TwoFingerFastSwipe, GestureKind.TwoFingerDoubleTap],
         [GestureKind.ThreeFingerDrag, GestureKind.ThreeFingerTap, GestureKind.ThreeFingerPinch],
         [GestureKind.FourFingerTap, GestureKind.FourFingerSwipe],

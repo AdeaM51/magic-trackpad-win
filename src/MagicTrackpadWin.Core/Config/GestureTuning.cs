@@ -92,6 +92,32 @@ public static class GestureTuning
             Add(GestureCatalog.Get(GestureKind.FourFingerSwipe).Label, null, (Swipe, nameof(SwipeSettings.ThresholdMm)), (Pinch, nameof(PinchSettings.DominanceRatio)));
         }
 
+        bool right = kinds.Contains(GestureKind.RightEdgeScroll) && s.EdgeScroll.Right.Enabled;
+        bool bottom = kinds.Contains(GestureKind.BottomEdgeScroll) && s.EdgeScroll.Bottom.Enabled;
+        if (right)
+        {
+            Add(GestureCatalog.Get(GestureKind.RightEdgeScroll).Label, null, (x => x.EdgeScroll.Right, nameof(EdgeStripSettings.WidthMm)));
+        }
+
+        if (bottom)
+        {
+            Add(GestureCatalog.Get(GestureKind.BottomEdgeScroll).Label, null, (x => x.EdgeScroll.Bottom, nameof(EdgeStripSettings.WidthMm)));
+        }
+
+        if (right || bottom)
+        {
+            var items = new List<(Func<AppSettings, object>, string)>();
+            if ((right && s.EdgeScroll.Right.Motion == EdgeScrollMotion.Follow) || (bottom && s.EdgeScroll.Bottom.Motion == EdgeScrollMotion.Follow))
+            {
+                // オートスクロールは、向きが決まっていて慣性もないので、なぞった分だけ動く端があるときだけ出す。
+                items.Add((Edge, nameof(EdgeScrollSettings.NaturalScrolling)));
+                items.Add((Edge, nameof(EdgeScrollSettings.Inertia)));
+            }
+
+            items.Add((Edge, nameof(EdgeScrollSettings.StartThresholdMm)));
+            Add("端スクロール（共通）", null, [.. items]);
+        }
+
         if (kinds.Any(Taps.Contains))
         {
             var items = new List<(Func<AppSettings, object>, string)> { (Tap, nameof(TapClickSettings.TapMaxDurationMs)), (Tap, nameof(TapClickSettings.TapMaxMovementMm)) };
@@ -175,6 +201,8 @@ public static class GestureTuning
     private static object Tap(AppSettings s) => s.TapClick;
 
     private static object Scroll(AppSettings s) => s.Scroll;
+
+    private static object Edge(AppSettings s) => s.EdgeScroll;
 
     private static object Pinch(AppSettings s) => s.Pinch;
 

@@ -27,6 +27,8 @@ public sealed class ActionRouter : IGestureSink
     private readonly HashSet<MouseButtonKind> _heldButtons = new();
     private readonly ITouchScrollBackend? _touchScroll;
     private readonly ICursorProcessProvider? _cursorProcess;
+    private readonly IPointerHold? _pointerHold;
+    private bool _holdingPointer;
     private bool _scrollDecided;
     private bool _touchScrollActive;
     private bool _skipInertia;
@@ -42,7 +44,8 @@ public sealed class ActionRouter : IGestureSink
         Func<double> clock,
         ILog log,
         ITouchScrollBackend? touchScroll = null,
-        ICursorProcessProvider? cursorProcess = null)
+        ICursorProcessProvider? cursorProcess = null,
+        IPointerHold? pointerHold = null)
     {
         _injector = injector;
         _zooms = zooms;
@@ -53,6 +56,7 @@ public sealed class ActionRouter : IGestureSink
         _log = log;
         _touchScroll = touchScroll;
         _cursorProcess = cursorProcess;
+        _pointerHold = pointerHold;
     }
 
     /// <summary>今のスクロールを合成タッチで送っているか（診断・テスト用）。</summary>
@@ -61,7 +65,7 @@ public sealed class ActionRouter : IGestureSink
     /// <summary>処理したジェスチャを知らせる（画面の表示と履歴のため。重い処理はしないこと）。</summary>
     public event Action<GestureEvent>? GestureObserved;
 
-    public bool NeedsTick => _zooms.All.Any(z => z.NeedsTick) || _touchScroll?.NeedsTick == true;
+    public bool NeedsTick => _zooms.All.Any(z => z.NeedsTick) || _touchScroll?.NeedsTick == true || _holdingPointer;
 
     public string? ActiveZoomDescription => _activeZoom is null ? null : JapaneseEnumConverter.GetLabel(_activeZoom.Mode);
 
@@ -80,6 +84,11 @@ public sealed class ActionRouter : IGestureSink
         if (_touchScroll is { NeedsTick: true } ts)
         {
             Safe(() => ts.Tick(nowMs), "合成タッチスクロールの定期処理");
+        }
+
+        if (_holdingPointer && _pointerHold is not null)
+        {
+            Safe(_pointerHold.Hold, "ポインタを止める期限の延長");
         }
     }
 
@@ -108,6 +117,7 @@ public sealed class ActionRouter : IGestureSink
         }
 
         ResetScrollState();
+        Safe(() => SetPointerHold(false, linger: false), "ポインタを放す");
 
         foreach (var b in _heldButtons.ToList())
         {
@@ -148,7 +158,7 @@ public sealed class ActionRouter : IGestureSink
 
                 if (!_scrollDecided)
                 {
-                    BeginScrollSession();
+                    BeginScrollSession(s.Source);
                 }
 
                 if (_touchScrollActive && _touchScroll is not null)
@@ -182,6 +192,10 @@ public sealed class ActionRouter : IGestureSink
                     _skipInertia = false;
                 }
 
+                break;
+
+            case PointerHoldChanged h:
+                SetPointerHold(h.Hold, h.Linger);
                 break;
 
             case ButtonChanged b:
@@ -241,7 +255,7 @@ public sealed class ActionRouter : IGestureSink
     }
 
     /// <summary>スクロールの始まりに、カーソル下のアプリを見てホイールか合成タッチかを決める（終わるまで変えない）。</summary>
-    private void BeginScrollSession()
+    private void BeginScrollSession(ScrollSource source)
     {
         _scrollDecided = true;
         string? process = null;
@@ -264,7 +278,8 @@ public sealed class ActionRouter : IGestureSink
             _notchWheel = notch;
         }
 
-        if (_touchScroll is null || !TouchScrollPolicy.ShouldUseTouch(_settings.Scroll, process))
+        // 端スクロールは、どのアプリでもホイールで送る（合成タッチの間は、Windows がカーソルを隠すため）。
+        if (source != ScrollSource.TwoFingers || _touchScroll is null || !TouchScrollPolicy.ShouldUseTouch(_settings.Scroll, process))
         {
             return;
         }
@@ -273,6 +288,24 @@ public sealed class ActionRouter : IGestureSink
         _log.Debug(Category, _touchScrollActive
             ? $"合成タッチでスクロールします（カーソル下: {process}）。"
             : $"合成タッチを使えないため、ホイールで送ります（カーソル下: {process}）。");
+    }
+
+    private void SetPointerHold(bool hold, bool linger)
+    {
+        if (_pointerHold is null || hold == _holdingPointer)
+        {
+            return;
+        }
+
+        _holdingPointer = hold;
+        if (hold)
+        {
+            _pointerHold.Hold();
+        }
+        else
+        {
+            _pointerHold.Release(linger);
+        }
     }
 
     private void EndScrollSession()

@@ -39,6 +39,17 @@ public sealed class FixedPointerOwnership : IPointerOwnership
 
 public sealed record ZoomContext(PinchGestureSettings Settings, int Fingers, string? ProcessName);
 
+/// <summary>Windows が動かすポインタを、しばらく止める（端をなぞってスクロールしている間）。</summary>
+public interface IPointerHold
+{
+    /// <summary>止める。期限つきなので、止め続けるには何度も呼ぶ。</summary>
+    void Hold();
+
+    /// <summary>放す。</summary>
+    /// <param name="linger">指を離した直後に遅れて届く移動も捨てるために、少しだけ余分に止めるか。</param>
+    void Release(bool linger);
+}
+
 /// <summary>ピンチ1回分のズームを実行する方式ごとの実装。</summary>
 public interface IZoomBackend
 {

@@ -19,6 +19,7 @@ public sealed class AppSettings
 
     public PointerSettings Pointer { get; set; } = new();
     public ScrollSettings Scroll { get; set; } = new();
+    public EdgeScrollSettings EdgeScroll { get; set; } = new();
     public TapClickSettings TapClick { get; set; } = new();
     public PinchSettings Pinch { get; set; } = new();
     public SwipeSettings Swipe { get; set; } = new();
@@ -123,6 +124,45 @@ public sealed class ScrollSettings
     public double NotchWheelSpeed { get; set; } = 0.7;
 
     public override string ToString() => $"速度 {Speed:0.##}";
+}
+
+/// <summary>端スクロールの、1つの端の設定。</summary>
+public sealed class EdgeStripSettings
+{
+    [DisplayName("使う"), Description("この端を1本指でなぞると、スクロールします。")]
+    public bool Enabled { get; set; }
+
+    [DisplayName("動き方"), Description("「離すまで進み続ける」は、マウスのホイールを押し込んだときの動き（オートスクロール）です。触れた場所から離すほど速く進み、戻すと止まります。")]
+    public EdgeScrollMotion Motion { get; set; } = EdgeScrollMotion.Follow;
+
+    [DisplayName("スクロールの速さ"), Description("大きいほど、同じ指の動きで速く進みます。1.0 が標準です。"), Range(0.1, 5.0)]
+    public double Speed { get; set; } = 1.0;
+
+    [DisplayName("端の幅 (mm)"), Description("端からこの幅の中で触れ始めたときだけ、スクロールにします。"), Range(3.0, 30.0)]
+    public double WidthMm { get; set; } = 10.0;
+
+    public override string ToString() => Enabled ? $"速度 {Speed:0.##}" : "使わない";
+}
+
+/// <summary>右端・下端を1本指でなぞるスクロール。</summary>
+public sealed class EdgeScrollSettings
+{
+    [Category("端スクロール"), DisplayName("右端で縦スクロール")]
+    public EdgeStripSettings Right { get; set; } = new();
+
+    [Category("端スクロール"), DisplayName("下端で横スクロール")]
+    public EdgeStripSettings Bottom { get; set; } = new();
+
+    [Category("端スクロール（共通）"), DisplayName("ナチュラルスクロール"), Description("オン: 指の動きに合わせて内容が動く（Mac と同じ）。オフ: 従来のホイールと同じ向き。動き方が「なぞった分だけ動く」の端だけに効きます。")]
+    public bool NaturalScrolling { get; set; } = true;
+
+    [Category("端スクロール（共通）"), DisplayName("慣性スクロール"), Description("指を離した後も勢いに応じてスクロールを続けます。勢いの強さと速さの上限は、「スクロール」の設定と同じです。動き方が「なぞった分だけ動く」の端だけに効きます。")]
+    public bool Inertia { get; set; } = true;
+
+    [Category("端スクロール（共通）"), DisplayName("開始しきい値 (mm)"), Description("端に触れてからこの距離を動いたときに、端に沿っていればスクロールにします。端から離れる動きは、3mm 動くまで待ってからポインタ移動にします。ななめで決めにくいときは、この距離からさらに 3mm 動くまで待ちます。"), Range(0.3, 10.0)]
+    public double StartThresholdMm { get; set; } = 1.5;
+
+    public override string ToString() => $"右端 {Right} / 下端 {Bottom}";
 }
 
 /// <summary>1回で終わるジェスチャに割り当てる動作。KeyChord のときは Keys に "Ctrl+Shift+T" のように書く。</summary>

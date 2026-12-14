@@ -20,7 +20,7 @@ public sealed record GestureHistoryEntry(DateTime Time, string Text)
 public sealed class GestureNarrator
 {
     private double _pinchTotal;
-    private bool _scrolling;
+    private string? _scrolling; // 続いているスクロールの名前
 
     /// <summary>名前を出すほどの出来事でなければ null。</summary>
     public GestureNote? Describe(GestureEvent e)
@@ -50,12 +50,17 @@ public sealed class GestureNarrator
                 return null;
             case PinchEnded p:
                 return new GestureNote($"{p.Fingers}本指ピンチ", $"{p.Fingers}本指ピンチ（{Math.Exp(_pinchTotal):0.00}倍）");
-            case Scrolled { IsInertia: false } when !_scrolling:
-                _scrolling = true;
-                return new GestureNote("2本指スクロール", null);
-            case ScrollEnded when _scrolling:
-                _scrolling = false;
-                return Once("2本指スクロール");
+            case Scrolled { IsInertia: false } s when _scrolling is null:
+                _scrolling = s.Source switch
+                {
+                    ScrollSource.RightEdge => JapaneseEnumConverter.GetLabel(GestureKind.RightEdgeScroll),
+                    ScrollSource.BottomEdge => JapaneseEnumConverter.GetLabel(GestureKind.BottomEdgeScroll),
+                    _ => "2本指スクロール",
+                };
+                return new GestureNote(_scrolling, null);
+            case ScrollEnded when _scrolling is { } ended:
+                _scrolling = null;
+                return Once(ended);
             default:
                 return null;
         }

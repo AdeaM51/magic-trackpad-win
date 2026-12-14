@@ -31,6 +31,7 @@
         │
   Core/Actions/ActionRouter              … 設定・アプリ別プロファイルを解決し、入力やズーム方式へ振り分け
         ├─ IInputInjector  = Platform/Input/SendInputInjector（マウス・ホイール・キー）
+        ├─ IPointerHold    = Platform/Input/PointerHold（端をなぞってスクロールする間、Windows が動かすポインタを止める）
         └─ IZoomBackend    = Core: CtrlWheel / CtrlPlusMinus / CustomKeys / MagnifierKeys
                              Platform: ScreenMagnification（Magnification API）/ TouchPinch（合成ポインタ）
 ```
@@ -38,7 +39,7 @@
 接続の監視は別系統:
 
 ```
-  Platform/SystemIntegration/SystemMessageWindow … WM_DEVICECHANGE（HID 追加/削除）、WM_INPUT（トラックパッドの通常マウス入力）
+  Platform/SystemIntegration/SystemMessageWindow … WM_DEVICECHANGE（HID 追加/削除）、WM_INPUT（トラックパッドの通常マウス入力、ほかのマウスの動き）
   Microsoft.Win32.SystemEvents.PowerModeChanged    … スリープ/復帰
         │ イベント
   Platform/Devices/DeviceSupervisor                … 専用スレッド。イベントを Core の状態機械に渡し、返ったコマンドを実行
@@ -55,11 +56,12 @@ PTP ドライバー経由では Windows 自身もトラックパッドを Precis
 |---|---|
 | ポインタ移動、押し込みクリック | いつも Windows |
 | 1〜4本指タップ、タップしてドラッグ、2本指スクロール（慣性含む）、2本指ピンチ、3/4本指スワイプ | Windows の設定でオンなら Windows、オフなら本アプリ |
-| 3本指ドラッグ、3本指ピンチ、2本指で払う、2本指ダブルタップ | いつも本アプリ（Windows に同じ機能がない） |
+| 右端で縦スクロール | Windows の「シングルフィンガー スクロール」が「右側」のときだけ Windows、ほかは本アプリ |
+| 下端で横スクロール、3本指ドラッグ、3本指ピンチ、2本指で払う、2本指ダブルタップ | いつも本アプリ（Windows に同じ機能がない） |
 
 README ですすめている Windows の設定（3本指のスワイプとタップ、4本指のタップを「なし」にする）では、この3つも本アプリが受け持つ。
 
-- 担当を決めるのは Core の `GestureCatalog.Owner(操作, PTP か, Windows の設定)`（Core/Config/GestureRoles.cs）。Windows の設定は Platform/SystemIntegration/WindowsTouchpadSettings が読む。読めないときは、二重に動かないよう Windows とみなす。PTP 以外（旧方式）では、すべて本アプリ。
+- 担当を決めるのは Core の `GestureCatalog.Owner(操作, PTP か, Windows の設定)`（Core/Config/GestureRoles.cs）。Windows の設定は Platform/SystemIntegration/WindowsTouchpadSettings が読む。読めないときは、二重に動かないよう Windows とみなす（右端で縦スクロールだけは、新しい機能で値がないことが多いので、本アプリとみなす）。PTP 以外（旧方式）では、すべて本アプリ。
 - 反映: `GestureCoordination.Apply(settings, precisionTouchpad, windows)` が保存済み設定の複製を作り、Windows が受け持つ操作をオフにした「実効設定」を Engine と Router に渡す。保存済みの設定と画面の値は変わらない。
 - AppHost が、接続済みになったとき・設定を変えたとき・Windows の設定が変わったとき（3秒ごとと、窓を前に出したときに読み直す）に作り直す。
 - 画面の「ジェスチャ」は、操作ごとに「本アプリの行」と「Windows の行」の両方を作っておき、いまの担当で出し分ける（App/Forms/Pages/GestureRows.cs）。二重に動く組み合わせの注意の文は、Core の `GestureCatalog.Hint` が作る。
@@ -100,15 +102,22 @@ README ですすめている Windows の設定（3本指のスワイプとタッ
 | PtpRawInput | PTP の Raw Input 受信用のメッセージ専用ウィンドウとメッセージループ。WM_INPUT → HidP 解析 → PtpFrameAssembler → EngineHost へ。WM_INPUT_DEVICE_CHANGE で追加・取り外しを検知 |
 | HID 読み取り（Task、旧方式のみ） | `FileStream.ReadAsync` で 1 レポートずつ受信 → 解析 → EngineHost へ |
 | GestureEngine（EngineHost） | ジェスチャ認識・入力送出・慣性・ズームのタイマー（timeBeginPeriod(1)、8ms） |
+| PointerHold | 低レベルマウスフック（WH_MOUSE_LL）を付けるためのメッセージループ。端スクロールを初めて使ったときに作り、フックは端に触れている間だけ付ける |
 
 GestureEngine / ActionRouter / ズーム方式は EngineHost のスレッドからのみ呼ばれるため、ロックを持たない。
 設定の変更も `EngineHost.Invoke` 経由でこのスレッドに渡す。
+ポインタを止めるかどうか（Core の `PointerHoldLease`）だけは、エンジン・フック・UI の3つのスレッドから触るので、ロックを持つ。
 
 ## ジェスチャ判定
 
 座標は mm（左上原点、右・手前が正）。主な状態:
 
 - **Pointer（1本指）**: 前フレームからの移動量 × 8px/mm × 速度 × 加速倍率（20mm/s 以下は等倍、220mm/s 以上で最大 1+加速）。
+- **EdgeWait（1本指。端スクロールがオンの端に触れた直後）**: 開始しきい値を超えて動くまで待つ。端に沿う向きがもう一方の 1.2 倍を超えていれば EdgeScroll。離れる向きが 1.7 倍以上なら、3mm 動いた所で Pointer。その間のななめなら、しきい値からさらに 3mm 動くまで待って、大きいほうの向きで決める（どちらの 3mm も、指を下ろす間に、接触の中心がそのくらいずれることがあるため）。端へ近づいた分は、離れる動きに数えない（少し内側に触れて、端まで滑らせてからなぞることがあるため。右下の角だけは、もう一方の端に沿った動きと区別できないので数える）。押し込んだら Pointer（ドラッグ）。前のフレームから触れていた指（中央から来た指）では入らない。1本指タップの直後（`TapDragWindowMs` の間）も入らないが、Windows も本アプリも「タップしてドラッグ」を使っていなければ、`GestureCoordination` がこの時間を 0 にするので、すぐに入る。
+- **EdgeScroll（1本指）**: 片方の軸だけを送り、端から外れても続ける。2本目が触れたら、そこで終わる。途中で押し込んでも続ける（力が入っただけのことが多く、ポインタを放すと、押したまま動いてドラッグになるため）。動き方は、端ごとに選ぶ。
+  - なぞった分だけ動く（`Follow`）: 端に沿う向きの移動量 × 40 ホイール単位/mm × 速度。慣性は Scroll と同じ計算。
+  - オートスクロール（`Auto`）: 触れた場所からの距離 x（遊びの 2mm を引いた mm）で、1秒あたりの量を 7.2 × 速度 × x²（上限 9,600 ホイール単位）と決め、前に送ってから経った時間の分を送る。止めた指でも進むように、フレームと Tick の両方から同じ処理を呼ぶ（1回に進める時間は 50ms まで）。位置が 100ms 届かなければ止める。向きは指を動かした側で、`NaturalScrolling` は使わない。慣性は付けない。
+  - この2つの間は `PointerHoldChanged` を出し、ルーターが Tick ごとに「止める」を呼び直す。止めるのは 250ms の期限つきなので、処理が止まってもポインタは自動で動きだす。ほかのマウスが動いたら、その接触の間は止めない。触れたまま動かない指では、0.5 秒で放す。
 - **Undecided（2本以上が置かれた直後）**: 基準の重心と「広がり」（重心からの平均距離）を記録し、次のどれかが成立するまで待つ。
   - ピンチ: |広がりの変化| ≥ しきい値 かつ |広がりの変化| ≥ 移動量 × 優勢比（既定 0.5）
   - スクロール（2本指）: 移動量 ≥ 開始しきい値 かつ |広がりの変化| < 移動量 × 優勢比
@@ -150,6 +159,7 @@ Stopped --Start--> Searching --DeviceFound--> Opening --OpenSucceeded--> Initial
 ## エラーハンドリングの方針
 - 入力送出・ズームの例外は ActionRouter で捕まえてログに残し、ジェスチャ処理は止めない。
 - EngineHost で予期しない例外が起きたら、状態をリセットして続行。
+- マウスフックを付けられないときは、ログに残して端スクロールは続ける（ポインタも一緒に動く）。次に触れたときに、また付けてみる。
 - HID の読み取りエラーは ReadFailed として状態機械へ（自動再接続）。
 - 設定ファイルの破損は退避して既定値で起動、利用者に通知。
 - 設定を保存できなかったら、日本語で知らせて元の値のままにする。

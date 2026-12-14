@@ -3,7 +3,7 @@
 # MagicTrackpadWin
 
 USB-C の Apple Magic Trackpad を、Windows 11 でもっと使いやすくする無料のアプリです。
-**3本指ドラッグ**、**3本指ピンチのズーム**、**2本指で払う「戻る・進む」** など、Windows だけではできない操作を足します。
+**3本指ドラッグ**、**3本指ピンチのズーム**、**2本指で払う「戻る・進む」**、**端をなぞるスクロール** など、Windows だけではできない操作を足します。
 
 [**ダウンロード**](https://github.com/AdeaM51/magic-trackpad-win/releases/latest) ・ [使い始める](#使い始める) ・ [困ったとき](#困ったとき) ・ [English](#english)
 
@@ -22,6 +22,7 @@ USB-C の Apple Magic Trackpad を、Windows 11 でもっと使いやすくす�
 | **4本指でタップ** | ウィジェットを開く（Win+W） | クリックの種類、好きなキー |
 | **2本指ですばやく払う** | 最初はオフ。オンにすると、右へ払うと「戻る」、左へ払うと「進む」 | 割り当てるキー、判定の細かさ |
 | **2本指でダブルタップ** | 最初は動作なし | クリックの種類、好きなキー |
+| **端を1本指でなぞる** | 最初はオフ。オンにすると、右端で縦に、下端で横にスクロールする（「[端スクロール](#端スクロール)」） | 動き方（2種類）、速さ、端の幅 |
 
 - **Windows と二重に動きません。** ポインタ・クリック・スクロールなど、Windows が得意な操作は Windows に任せます。Windows の設定でオフにした操作だけを、このアプリが受け持ちます。
 - **アプリごとに変えられます。** 決めたアプリを使っている間だけ、ピンチの動きを変えられます。
@@ -38,7 +39,7 @@ USB-C の Apple Magic Trackpad を、Windows 11 でもっと使いやすくす�
 | ドライバー | [PTP ドライバー v2.3](https://github.com/vitoplantamura/MagicTrackpad2ForWindows/releases/tag/v2.3)（無料） |
 
 > [!NOTE]
-> 動作を確かめたのは、**作者の PC 1台だけ**です（Windows 11 26H2、USB-C モデル、PTP ドライバー v2.3）。ふだんは USB 接続で使っていて、Bluetooth 接続は開発の途中で確かめました。Lightning モデルやほかの PC で動くかどうかは、分かりません。
+> 動作を確かめたのは、**作者の PC 1台だけ**です（Windows 11 26H2、USB-C モデル、PTP ドライバー v2.3）。USB 接続でも、Bluetooth 接続でも使っています。Lightning モデルやほかの PC で動くかどうかは、分かりません。
 
 ## 使い始める
 
@@ -95,7 +96,7 @@ CBCC67302E03B83733A3C4E42B1667E6AE3BFE333B33879CDE2F4115A6608121
 
 ### 5. MagicTrackpadWin を起動する
 
-1. [ダウンロードのページ](https://github.com/AdeaM51/magic-trackpad-win/releases/latest) の「Assets」から `MagicTrackpadWin-1.0.0-win-x64.zip` をダウンロードし、右クリック →「すべて展開」で開きます。インストーラーはありません。
+1. [ダウンロードのページ](https://github.com/AdeaM51/magic-trackpad-win/releases/latest) の「Assets」から `MagicTrackpadWin-1.1.0-win-x64.zip` をダウンロードし、右クリック →「すべて展開」で開きます。インストーラーはありません。
 2. 開いたフォルダを、あとで消さない場所に移します（例: `C:\Users\あなたの名前` の中）。
 3. `MagicTrackpadWin.exe` をダブルクリックします。
 4. 画面の右下、時計のそばにアイコンが出ます。見えないときは「＾」を押すと、中にあります。
@@ -148,6 +149,23 @@ Windows の「スマート アプリ コントロール」がオンの PC では
 
 「Windows が受け持つ」と出ている操作は、Windows の設定でオフにすると、このアプリで変えられるようになります。全部の項目の説明は、[設定項目の一覧](docs/CONFIGURATION.md)にあります。
 
+### 端スクロール
+
+トラックパッドの端を1本指でなぞって、画面をスクロールします。右端を上下になぞると縦に、下端を左右になぞると横に動きます。なぞっている間、ポインタは動きません。
+
+最初はオフです。「ジェスチャ」の「右端で縦スクロール」「下端で横スクロール」で、使うほうをオンにします。動き方は、端ごとに選べます。
+
+| 動き方 | 起きること |
+|---|---|
+| なぞった分だけ動く（最初の設定） | 2本指のスクロールと同じで、指の動きに合わせて進む |
+| 離すまで進み続ける | マウスのホイールを押し込んだときの「オートスクロール」と同じ。触れた場所から離すほど速く進み、戻すと止まる。指を離しても止まる。長いページを読むときに向いている |
+
+![端スクロールの設定。右端と下端のそれぞれに、オン・オフのスイッチと、動き方、速さがある](docs/images/edge-scroll.png)
+
+- 端から 10mm の中で触れ始めたときだけ、スクロールになります。中央から端へ動かしたときは、ふつうのポインタ移動です。幅は「細かい判定の調整」で変えられます。
+- 1本指でタップしたすぐあと（0.2秒ほど）は、始まりません。Windows の「2 回タップしてドラッグすると複数選択」をオフにすると、すぐに始められます。
+- 使えることを確かめたのは、Chrome・Claude・Lightroom の上だけです。動かないアプリがあるかもしれません。そのときは、2本指でスクロールしてください。
+
 ### ズームの方式
 
 3本指ピンチ（と、Windows の設定でオフにしたときの2本指ピンチ）の動きは、次から選べます。
@@ -171,7 +189,8 @@ PTP ドライバーを入れると、Windows 自身もトラックパッドの�
 |---|---|
 | ポインタの移動、押し込みのクリック | いつも Windows |
 | 1〜4本指のタップ、タップしてドラッグ、2本指のスクロールとピンチ、3本指・4本指のスワイプ | Windows の設定でオンなら Windows、オフ（なし）ならこのアプリ |
-| 3本指ドラッグ、3本指ピンチ、2本指で払う、2本指ダブルタップ | いつもこのアプリ（Windows に同じ機能がない） |
+| 右端で縦スクロール | Windows の「シングルフィンガー スクロール」（新しい Windows だけにある項目）が「右側」なら Windows、ほかはこのアプリ |
+| 下端で横スクロール、3本指ドラッグ、3本指ピンチ、2本指で払う、2本指ダブルタップ | いつもこのアプリ（Windows に同じ機能がない） |
 
 ## 困ったとき
 
@@ -183,6 +202,7 @@ PTP ドライバーを入れると、Windows 自身もトラックパッドの�
 | アイコンに橙の「!」が付いている | アイコンを右クリック →「困ったとき」→「トラックパッドにつなぎ直す」 |
 | 3本指でなぞると、アプリの切り替えなども一緒に動く | 手順4の、3本指のスワイプが「なし」になっているか |
 | 一部のアプリの上でだけ効かない | そのアプリが管理者として動いていないか（下の「知っておいてほしいこと」） |
+| 端をなぞっても、スクロールしない | 「ジェスチャ」でオンにしてあるか（最初はオフ）。端から 10mm の中で触れ始めているか。ほかのアプリの上では動くか |
 | 3本指スワイプが効かない | 3本指ドラッグを使っている間は、スワイプは使えない |
 
 ### 不具合を知らせるとき
@@ -226,7 +246,7 @@ C# / .NET 10 / WinForms で書いています。[.NET 10 SDK](https://dotnet.mic
 powershell -ExecutionPolicy Bypass -File scripts\build.ps1
 ```
 
-復元・ビルド・全テスト（379件）のあと、`dist\MagicTrackpadWin.exe` ができます。`scripts\package.ps1` で、配布用の ZIP になります。
+復元・ビルド・全テスト（460件）のあと、`dist\MagicTrackpadWin.exe` ができます。`scripts\package.ps1` で、配布用の ZIP になります。
 
 | 場所 | 中身 |
 |---|---|
@@ -264,7 +284,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1
 
 ## English
 
-MagicTrackpadWin is a free Windows 11 tray app that adds gestures to the Apple Magic Trackpad (USB-C): **three-finger drag**, three-finger pinch zoom, two-finger flick for back/forward, and remappable three- and four-finger taps. Everything Windows already does well (pointer, clicks, scrolling) is left to Windows.
+MagicTrackpadWin is a free Windows 11 tray app that adds gestures to the Apple Magic Trackpad (USB-C): **three-finger drag**, three-finger pinch zoom, two-finger flick for back/forward, one-finger edge scrolling (off by default), and remappable three- and four-finger taps. Everything Windows already does well (pointer, clicks, scrolling) is left to Windows.
 
 - **Requirements**: Windows 11 (x64), a USB-C Magic Trackpad, and the separate open-source driver [MagicTrackpad2ForWindows v2.3](https://github.com/vitoplantamura/MagicTrackpad2ForWindows/releases/tag/v2.3). The app does not work without that driver.
 - **Setup**: install the driver and reboot → in Settings > Bluetooth & devices > Touchpad, set *three-finger swipes*, *three-finger tap* and *four-finger tap* to "Nothing" → unzip the [latest release](https://github.com/AdeaM51/magic-trackpad-win/releases/latest) and run `MagicTrackpadWin.exe`.

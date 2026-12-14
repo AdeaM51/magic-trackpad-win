@@ -32,6 +32,9 @@ public sealed class SystemMessageWindow : NativeWindow, IDisposable
     /// <summary>トラックパッド自身がマウス移動・ボタン入力を出した。</summary>
     public event Action? TrackpadMouseActivity;
 
+    /// <summary>トラックパッドではないマウスが動いた（プログラムが作った移動は含まない）。</summary>
+    public event Action? OtherMouseMoved;
+
     private void RegisterNotifications()
     {
         HidNative.HidD_GetHidGuid(out var hidGuid);
@@ -120,7 +123,7 @@ public sealed class SystemMessageWindow : NativeWindow, IDisposable
             }
 
             var header = Marshal.PtrToStructure<RAWINPUTHEADER>(buffer);
-            if (header.dwType != RIM_TYPEMOUSE || header.hDevice == IntPtr.Zero || !IsTrackpad(header.hDevice))
+            if (header.dwType != RIM_TYPEMOUSE || header.hDevice == IntPtr.Zero)
             {
                 return;
             }
@@ -130,9 +133,19 @@ public sealed class SystemMessageWindow : NativeWindow, IDisposable
             ushort buttonFlags = (ushort)Marshal.ReadInt16(body, 4);
             int lastX = Marshal.ReadInt32(body, 12);
             int lastY = Marshal.ReadInt32(body, 16);
-            if (lastX != 0 || lastY != 0 || buttonFlags != 0)
+            bool moved = lastX != 0 || lastY != 0;
+            if (!moved && buttonFlags == 0)
+            {
+                return;
+            }
+
+            if (IsTrackpad(header.hDevice))
             {
                 TrackpadMouseActivity?.Invoke();
+            }
+            else if (moved)
+            {
+                OtherMouseMoved?.Invoke();
             }
         }
         finally

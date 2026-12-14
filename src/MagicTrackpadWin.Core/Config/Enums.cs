@@ -98,6 +98,14 @@ public enum WheelResolution
     [Description("細かく（なめらか。対応アプリのみ）")] HighResolution,
 }
 
+/// <summary>端スクロールの動き方。</summary>
+[TypeConverter(typeof(JapaneseEnumConverter))]
+public enum EdgeScrollMotion
+{
+    [Description("なぞった分だけ動く")] Follow,
+    [Description("離すまで進み続ける（オートスクロール）")] Auto,
+}
+
 /// <summary>ポインタ移動と物理クリックを、このアプリと、トラックパッド自身（Windows 標準のマウスの動き）のどちらが受け持つか。</summary>
 [TypeConverter(typeof(JapaneseEnumConverter))]
 public enum PointerOwnership
